@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Todos los juegos — Catálogo</title>
+        <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+
+            body {
+                font-family: Arial, sans-serif;
+                background: #f5f6fa;
+                min-height: 100vh;
+            }
+
+            nav {
+                background: #2d3436;
+                padding: 0 1.5rem;
+                display: flex;
+                align-items: center;
+                height: 52px;
+                gap: 0.5rem;
+            }
+            nav a {
+                color: #b2bec3;
+                text-decoration: none;
+                font-size: 0.9rem;
+                padding: 0.4rem 0.9rem;
+                border-radius: 5px;
+                transition: background 0.2s, color 0.2s;
+            }
+            nav a:hover { background: #4a5568; color: #fff; }
+            nav a.activo { background: #3498db; color: #fff; }
+            nav .cerrar-sesion {
+                margin-left: auto;
+                color: #e17055;
+            }
+            nav .cerrar-sesion:hover { background: #e17055; color: #fff; }
+
+            main {
+                max-width: 960px;
+                margin: 2rem auto;
+                padding: 0 1.2rem;
+            }
+            h1 {
+                color: #2d3436;
+                font-size: 1.6rem;
+                margin-bottom: 1.4rem;
+            }
+
+            .tabla-wrapper {
+                background: #fff;
+                border-radius: 8px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+                overflow: hidden;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            thead {
+                background: #3498db;
+                color: #fff;
+            }
+            th, td {
+                padding: 0.85rem 1rem;
+                text-align: left;
+                font-size: 0.92rem;
+            }
+            tbody tr {
+                border-bottom: 1px solid #f0f0f0;
+                transition: background 0.15s;
+            }
+            tbody tr:last-child { border-bottom: none; }
+            tbody tr:hover { background: #f8f9fc; }
+
+            .enlace-juego {
+                color: #3498db;
+                text-decoration: none;
+                font-weight: 600;
+            }
+            .enlace-juego:hover { text-decoration: underline; }
+
+            .badge {
+                display: inline-block;
+                padding: 0.2rem 0.6rem;
+                border-radius: 20px;
+                font-size: 0.78rem;
+                font-weight: 600;
+                background: #dfe6e9;
+                color: #2d3436;
+            }
+
+            .estado {
+                text-align: center;
+                padding: 2.5rem;
+                color: #636e72;
+                font-size: 0.95rem;
+            }
+            .estado.error { color: #e17055; }
+        </style>
+    </head>
+    <body>
+        <nav>
+            <a href="/items" class="activo">Todos los juegos</a>
+            <a href="/procedimiento">Procedimiento</a>
+            <a href="/cerrar-sesion" class="cerrar-sesion">Cerrar sesión</a>
+        </nav>
+
+        <main>
+            <h1>Catálogo de juegos</h1>
+            <div id="contenido">
+                <div class="estado">Cargando juegos...</div>
+            </div>
+        </main>
+
+        <script>
+            async function cargarJuegos() {
+                const contenido = document.getElementById('contenido')
+
+                try {
+                    const respuesta = await fetch('/api/juegos')
+
+                    // si el token expiró mientras el usuario estaba en la página
+                    if (respuesta.status === 401) {
+                        window.location.href = '/login'
+                        return
+                    }
+
+                    const datos = await respuesta.json()
+
+                    if (!datos.ok) {
+                        contenido.innerHTML = `<div class="estado error">${datos.msg}</div>`
+                        return
+                    }
+
+                    const filas = datos.data.map(j => `
+                        <tr>
+                            <td>
+                                <a class="enlace-juego" href="/item?id=${j.id}">${j.titulo}</a>
+                            </td>
+                            <td><span class="badge">${j.plataforma}</span></td>
+                            <td>${j.genero}</td>
+                            <td>$${j.precio.toLocaleString('es-AR')}</td>
+                            <td>${j.anio}</td>
+                        </tr>
+                    `).join('')
+
+                    contenido.innerHTML = `
+                        <div class="tabla-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Título</th>
+                                        <th>Plataforma</th>
+                                        <th>Género</th>
+                                        <th>Precio</th>
+                                        <th>Año</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${filas}</tbody>
+                            </table>
+                        </div>
+                    `
+                } catch {
+                    contenido.innerHTML = `<div class="estado error">No se pudo conectar con el servidor.</div>`
+                }
+            }
+
+            cargarJuegos()
+        </script>
+    </body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Procedimiento — Catálogo</title>
+        <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+
+            body {
+                font-family: Arial, sans-serif;
+                background: #f5f6fa;
+                min-height: 100vh;
+            }
+
+            nav {
+                background: #2d3436;
+                padding: 0 1.5rem;
+                display: flex;
+                align-items: center;
+                height: 52px;
+                gap: 0.5rem;
+            }
+            nav a {
+                color: #b2bec3;
+                text-decoration: none;
+                font-size: 0.9rem;
+                padding: 0.4rem 0.9rem;
+                border-radius: 5px;
+                transition: background 0.2s, color 0.2s;
+            }
+            nav a:hover { background: #4a5568; color: #fff; }
+            nav a.activo { background: #3498db; color: #fff; }
+            nav .cerrar-sesion {
+                margin-left: auto;
+                color: #e17055;
+            }
+            nav .cerrar-sesion:hover { background: #e17055; color: #fff; }
+
+            main {
+                max-width: 700px;
+                margin: 2rem auto;
+                padding: 0 1.2rem;
+            }
+            h1 {
+                color: #2d3436;
+                font-size: 1.6rem;
+                margin-bottom: 1.2rem;
+            }
+
+            .descripcion {
+                background: #fff;
+                border-left: 4px solid #3498db;
+                border-radius: 6px;
+                padding: 1rem 1.2rem;
+                color: #4a5568;
+                font-size: 0.93rem;
+                line-height: 1.6;
+                margin-bottom: 1.5rem;
+                box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+            }
+
+            button {
+                background: #3498db;
+                color: #fff;
+                border: none;
+                padding: 0.75rem 1.8rem;
+                border-radius: 6px;
+                font-size: 0.97rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background 0.2s;
+                margin-bottom: 1.5rem;
+            }
+            button:hover { background: #217dbb; }
+            button:disabled {
+                background: #b2bec3;
+                cursor: not-allowed;
+            }
+
+            .resultado { display: none; }
+            .resultado h2 {
+                font-size: 1.1rem;
+                color: #2d3436;
+                margin-bottom: 0.8rem;
+            }
+
+            .exito {
+                color: #00b894;
+                font-size: 0.88rem;
+                font-weight: 600;
+                margin-bottom: 0.8rem;
+            }
+            .falla {
+                color: #e17055;
+                font-size: 0.88rem;
+                font-weight: 600;
+                margin-bottom: 0.8rem;
+            }
+
+            .tabla-wrapper {
+                background: #fff;
+                border-radius: 8px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+                overflow: hidden;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            thead {
+                background: #3498db;
+                color: #fff;
+            }
+            th, td {
+                padding: 0.8rem 1rem;
+                text-align: left;
+                font-size: 0.92rem;
+            }
+            tbody tr {
+                border-bottom: 1px solid #f0f0f0;
+            }
+            tbody tr:last-child { border-bottom: none; }
+            tbody tr:hover { background: #f8f9fc; }
+
+            .precio-promedio {
+                font-weight: 700;
+                color: #3498db;
+            }
+        </style>
+    </head>
+    <body>
+        <nav>
+            <a href="/items">Todos los juegos</a>
+            <a href="/procedimiento" class="activo">Procedimiento</a>
+            <a href="/cerrar-sesion" class="cerrar-sesion">Cerrar sesión</a>
+        </nav>
+
+        <main>
+            <h1>Procedimiento: promedio por género</h1>
+
+            <div class="descripcion">
+                <strong>¿Qué hace este procedimiento?</strong><br />
+                Recorre el catálogo completo de juegos y calcula el precio promedio
+                agrupando los títulos por género. Para cada género devuelve:
+                el nombre del género, la cantidad de juegos que lo integran y
+                el precio promedio (redondeado) de ese grupo.
+            </div>
+
+            <button id="btn" onclick="ejecutarProcedimiento()">
+                Calcular promedio por género
+            </button>
+
+            <div class="resultado" id="resultado">
+                <div id="estado-msg"></div>
+                <h2>Resultados</h2>
+                <div id="tabla-resultado"></div>
+            </div>
+        </main>
+
+        <script>
+            async function ejecutarProcedimiento() {
+                const btn = document.getElementById('btn')
+                const resultado = document.getElementById('resultado')
+                const estadoMsg = document.getElementById('estado-msg')
+                const tablaResultado = document.getElementById('tabla-resultado')
+
+                btn.disabled = true
+                btn.textContent = 'Calculando...'
+                resultado.style.display = 'none'
+
+                try {
+                    const respuesta = await fetch('/calcularPromedioPorGenero')
+
+                    if (respuesta.status === 401) {
+                        window.location.href = '/login'
+                        return
+                    }
+
+                    const datos = await respuesta.json()
+                    resultado.style.display = 'block'
+
+                    if (!datos.ok) {
+                        estadoMsg.innerHTML = `<p class="falla">✖ ${datos.msg}</p>`
+                        tablaResultado.innerHTML = ''
+                        return
+                    }
+
+                    estadoMsg.innerHTML = `<p class="exito">✔ ${datos.msg}</p>`
+
+                    const filas = datos.data.map(item => `
+                        <tr>
+                            <td>${item.genero}</td>
+                            <td>${item.cantidad}</td>
+                            <td class="precio-promedio">$${item.promedio.toLocaleString('es-AR')}</td>
+                        </tr>
+                    `).join('')
+
+                    tablaResultado.innerHTML = `
+                        <div class="tabla-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Género</th>
+                                        <th>Cantidad de juegos</th>
+                                        <th>Precio promedio</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${filas}</tbody>
+                            </table>
+                        </div>
+                    `
+                } catch {
+                    resultado.style.display = 'block'
+                    estadoMsg.innerHTML = `<p class="falla">✖ No se pudo conectar con el servidor.</p>`
+                    tablaResultado.innerHTML = ''
+                } finally {
+                    btn.disabled = false
+                    btn.textContent = 'Calcular promedio por género'
+                }
+            }
+        </script>
+    </body>
+</html>

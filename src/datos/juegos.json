@@ -1,0 +1,66 @@
+[
+    {
+        "id": 1,
+        "titulo": "The Legend of Zelda: Breath of the Wild",
+        "plataforma": "Nintendo Switch",
+        "genero": "Aventura",
+        "precio": 15000,
+        "anio": 2017
+    },
+    {
+        "id": 2,
+        "titulo": "Super Mario Odyssey",
+        "plataforma": "Nintendo Switch",
+        "genero": "Plataformas",
+        "precio": 12000,
+        "anio": 2017
+    },
+    {
+        "id": 3,
+        "titulo": "God of War",
+        "plataforma": "PlayStation",
+        "genero": "Acción",
+        "precio": 13500,
+        "anio": 2018
+    },
+    {
+        "id": 4,
+        "titulo": "Gran Turismo 7",
+        "plataforma": "PlayStation",
+        "genero": "Carreras",
+        "precio": 14000,
+        "anio": 2022
+    },
+    {
+        "id": 5,
+        "titulo": "Elden Ring",
+        "plataforma": "Xbox",
+        "genero": "RPG",
+        "precio": 14000,
+        "anio": 2022
+    },
+    {
+        "id": 6,
+        "titulo": "Halo Infinite",
+        "plataforma": "Xbox",
+        "genero": "Shooter",
+        "precio": 10000,
+        "anio": 2021
+    },
+    {
+        "id": 7,
+        "titulo": "Metroid Dread",
+        "plataforma": "Nintendo Switch",
+        "genero": "Acción",
+        "precio": 11000,
+        "anio": 2021
+    },
+    {
+        "id": 8,
+        "titulo": "The Last of Us Part I",
+        "plataforma": "PlayStation",
+        "genero": "Aventura",
+        "precio": 8000,
+        "anio": 2022
+    }
+]
