@@ -1,0 +1,14 @@
+services:
+  db:
+    build: ./docker
+    image: imagen_admin
+    container_name: contenedor_admin
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: admin
+    # El puerto del host se toma de BD_PUERTO en el .env (5432 por defecto).
+    # Si el 5432 ya está ocupado, basta con cambiar BD_PUERTO en el .env.
+    ports:
+      - "${BD_PUERTO:-5432}:5432"
+    restart: unless-stopped
